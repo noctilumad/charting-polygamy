@@ -1,4 +1,7 @@
 playwright-report/
 test-results/
+# image snapshot baselines are Linux renders from CI's Playwright image (see README.md)
+*-darwin.png
+*-win32.png
 # the root .gitignore drops *.csv (personal family data); these fixtures are made up
 !tests/fixtures/*.csv

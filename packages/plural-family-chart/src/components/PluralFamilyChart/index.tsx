@@ -97,6 +97,7 @@ export const PluralFamilyChart: React.FC<Props> = ({
 
     return (
         <svg
+            data-testid="plural-family-chart"
             width={width}
             height={actualHeight}
             onClick={() => {

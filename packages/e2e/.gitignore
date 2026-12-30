@@ -1,0 +1,4 @@
+playwright-report/
+test-results/
+# the root .gitignore drops *.csv (personal family data); these fixtures are made up
+!tests/fixtures/*.csv

@@ -1,0 +1,38 @@
+name: E2E
+
+on:
+  pull_request:
+
+# A new push to the PR cancels the older run, queued or running.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    # Browsers and their OS libraries come preinstalled, and image snapshots only match baselines
+    # rendered in this same image. Keep the tag in sync with @playwright/test in packages/e2e.
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    timeout-minutes: 20
+    env:
+      CI: true
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # the checkout belongs to another user than the container's root, and the UI build reads its commit hash
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # e2e runs against this PR's own static export, served by packages/e2e/serve-export.mjs
+      - run: pnpm --filter ui build
+      - run: pnpm --filter e2e test:e2e
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: playwright-report
+          path: packages/e2e/playwright-report/
+          retention-days: 7
